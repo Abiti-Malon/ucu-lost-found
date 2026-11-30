@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UCU Lost & Found - Safe Version</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f4f6f8}
+.top{position:sticky;top:0;background:#0f2a6b;color:#fff;display:flex;align-items:center;padding:10px 14px;gap:12px;z-index:10}
+.top img{width:42px;height:42px;border-radius:50%;background:#fff;object-fit:cover}
+.top b{font-size:18px}.top small{opacity:.8}
+.menu{font-size:22px;cursor:pointer;background:none;border:none;color:#fff}
+.side{position:fixed;left:-260px;top:0;width:250px;height:100%;background:#0f2a6b;color:#fff;transition:.3s;padding:16px;z-index:20}
+.side.open{left:0}.side a{display:block;color:#fff;text-decoration:none;padding:10px;border-radius:8px;margin:4px 0;cursor:pointer}.side a:hover{background:#1e3f8a}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.card{background:#fff;padding:14px;border-radius:12px;margin:10px 0;box-shadow:0 2px 8px #0001}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px}
+button{background:#0f2a6b;color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;width:100%;margin:4px 0}
+button.gold{background:#d4a017;color:#000}button.red{background:#c00}button.green{background:#0a7a2f}
+.badge{padding:3px 8px;border-radius:20px;font-size:12px;color:#fff}.lost{background:#c00}.found{background:#0a7a2f}.open{background:#d4a017;color:#000}.ret{background:#555}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.stat{background:#fff;padding:14px;border-radius:12px;text-align:center}.stat b{font-size:24px;display:block}
+.hidden{display:none}.flex{display:flex;gap:8px}.flex>*{flex:1}
+label{font-size:13px;font-weight:bold}small{color:#666}
+</style></head>
+<body>
+<div class="top"><button class="menu" onclick="toggle()">☰</button><img src="logo.png" onerror="this.src='https://via.placeholder.com/60?text=UCU'"><div><b>UCU Lost & Found</b><br><small>Safe Version • React-Ready • MySQL • bcrypt</small></div><span style="margin-left:auto" id="userInfo"></span></div>
+<div class="side" id="side">
+<b>☰ MENU</b><hr>
+<a onclick="show('home')">🏠 Dashboard</a>
+<a onclick="show('report')">➕ Report Lost / Found</a>
+<a onclick="show('browse')">🔍 Browse & Search</a>
+<a onclick="show('my')">📁 My Reports & Claims</a>
+<a onclick="show('admin')">🛡️ Admin Panel</a>
+<a onclick="show('auth')">🔑 Login / Register</a>
+<a onclick="logout()" style="background:#c00">🚪 Logout</a>
+</div>
+
+<div class="wrap">
+<!-- HOME -->
+<div id="home">
+<div class="grid"><div class="stat"><b id="sTotal">0</b>Total</div><div class="stat"><b id="sLost">0</b>Lost</div><div class="stat"><b id="sFound">0</b>Found</div></div>
+<div class="card"><h3>Welcome to UCU Lost & Found</h3><p>Report lost items, search found items, claim privately with secret evidence. Only you + Admin see your private details.</p><button onclick="show('report')">Report Item</button><button class="gold" onclick="show('browse')">Browse Items</button></div>
+<div class="card"><h3>How it works (Exam Workflow)</h3><p>1. Student reports Lost/Found + <b>Private Details</b> (e.g. inscription)<br>2. Owner claims with <b>private evidence</b><br>3. Admin <b>Approve / Reject with reason</b><br>4. Admin <b>Confirm Return</b> after collection<br>5. Item shows as <b>Returned</b></p></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth" class="hidden"><div class="card"><h3>Login / Register</h3>
+<label>Name (for register)</label><input id="regName" placeholder="e.g. Okello John">
+<label>Student ID</label><input id="regId" placeholder="e.g. B220123">
+<label>Email</label><input id="regEmail" placeholder="you@ucu.ac.ug">
+<label>Password (hashed with bcrypt)</label><input id="regPass" type="password" placeholder="••••••••">
+<div class="flex"><button onclick="doRegister()">Register</button><button class="gold" onclick="doLogin()">Login</button></div>
+<p><small>Test Student: student@ucu.ac.ug / student123<br>Test Admin: admin@ucu.ac.ug / admin123</small></p><p id="authMsg"></p></div></div>
+
+<!-- REPORT -->
+<div id="report" class="hidden"><div class="card"><h3>Report Lost / Found Item</h3>
+<label>Type *</label><select id="fType"><option>Lost</option><option>Found</option></select>
+<label>Title *</label><input id="fTitle" placeholder="e.g. Keys with blue keyring">
+<label>Category</label><select id="fCat"><option>Keys</option><option>Phone</option><option>Laptop</option><option>ID / Wallet</option><option>Books</option><option>Other</option></select>
+<label>Campus Location *</label><input id="fLoc" placeholder="e.g. N5B, Library, Touch of Class">
+<label>Date</label><input id="fDate" type="date">
+<label>Public Description * (NO secret details here)</label><textarea id="fDesc" placeholder="Public: Black keys with blue keyring found in N5B"></textarea>
+<label>🔒 PRIVATE Identifying Details (Only you + Admin see this)</label><textarea id="fPrivate" placeholder="Secret: Inscription 'OJ 2024' on back of keyring. Do NOT put this in public description."></textarea>
+<button onclick="submitItem()">Submit Report</button><p id="repMsg"></p></div></div>
+
+<!-- BROWSE -->
+<div id="browse" class="hidden"><div class="card"><h3>Search & Filter</h3>
+<input id="searchQ" placeholder="Search keyword e.g. keys" oninput="loadItems()">
+<div class="flex"><select id="filCat" onchange="loadItems()"><option value="">All Categories</option><option>Keys</option><option>Phone</option><option>Laptop</option><option>ID / Wallet</option><option>Books</option><option>Other</option></select>
+<select id="filType" onchange="loadItems()"><option value="">Lost + Found</option><option>Lost</option><option>Found</option></select></div>
+<div class="flex"><input id="filLoc" placeholder="Filter by location" oninput="loadItems()"><input id="filDate" type="date" onchange="loadItems()"></div>
+</div><div id="list"></div></div>
+
+<!-- MY -->
+<div id="my" class="hidden"><div class="card"><h3>My Reports</h3><div id="myItems"></div></div><div class="card"><h3>My Claims (Private)</h3><div id="myClaims"></div></div></div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden"><div class="card"><h3>🛡️ Admin Panel</h3><p id="adminStats"></p><h4>All Claims - Review</h4><div id="adminClaims"></div><h4>All Items - Confirm Return</h4><div id="adminItems"></div></div></div>
+</div>
+
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token'), user=JSON.parse(localStorage.getItem('user')||'null');
+function toggle(){document.getElementById('side').classList.toggle('open')}
+function show(id){['home','auth','report','browse','my','admin'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');toggle();if(id==='browse')loadItems();if(id==='my')loadMy();if(id==='admin')loadAdmin();if(id==='home')loadStats()}
+function headers(){return {'Content-Type':'application/json',Authorization:'Bearer '+token}}
+function logout(){localStorage.clear();location.reload()}
+if(user)document.getElementById('userInfo').innerText=user.name+' ('+user.role+')';
+
+async function doRegister(){let r=await fetch(API+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:regName.value,email:regEmail.value,studentId:regId.value,password:regPass.value})});let d=await r.json();authMsg.innerText=d.message}
+async function doLogin(){let r=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:regEmail.value,password:regPass.value})});let d=await r.json();if(d.token){localStorage.setItem('token',d.token);localStorage.setItem('user',JSON.stringify(d.user));location.reload()}else authMsg.innerText=d.message}
+
+async function submitItem(){let r=await fetch(API+'/items',{method:'POST',headers:headers(),body:JSON.stringify({title:fTitle.value,type:fType.value,category:fCat.value,location:fLoc.value,date:fDate.value,description:fDesc.value,privateDetails:fPrivate.value,reporter:user?.name})});let d=await r.json();repMsg.innerText=d.message;if(d.message==='Posted')loadItems()}
+async function loadStats(){let r=await fetch(API+'/items');let d=await r.json();sTotal.innerText=d.length;sLost.innerText=d.filter(x=>x.type==='Lost').length;sFound.innerText=d.filter(x=>x.type==='Found').length}
+async function loadItems(){let q=`?q=${searchQ.value}&category=${filCat.value}&type=${filType.value}&location=${filLoc.value}&date=${filDate.value}`;let r=await fetch(API+'/items'+q);let d=await r.json();list.innerHTML=d.length?d.map(x=>`<div class="card"><b>${x.title}</b> <span class="badge ${x.type==='Lost'?'lost':'found'}">${x.type}</span> <span class="badge ${x.status==='Returned'?'ret':'open'}">${x.status}</span><br><small>${x.category} • ${x.location} • ${x.date?.slice(0,10)} • by ${x.reporterName}</small><p>${x.description}</p>
+${x.status!=='Returned'?`<button onclick="claimItem(${x.id})">Claim This (Private Evidence)</button>`:''}
+${user&&user.name===x.reporterName?`<button class="gold" onclick="editItem(${x.id},'${x.title}','${x.category}','${x.location}','${x.description}')">✏️ Edit My Report</button><button class="red" onclick="delItem(${x.id})">Delete</button>`:''}</div>`).join(''):'<div class="card">No items found. Try different search.</div>'}
+async function claimItem(id){let ev=prompt('PRIVATE EVIDENCE - Only you + Admin see this.\nDescribe secret detail only owner knows (e.g. inscription):');if(!ev)return;let r=await fetch(API+'/items/'+id+'/claim',{method:'POST',headers:headers(),body:JSON.stringify({evidence:ev,by:user?.name})});let d=await r.json();alert(d.message);loadItems()}
+async function editItem(id,t,c,l,desc){let nt=prompt('New Title',t),nc=prompt('New Category',c),nl=prompt('New Location',l),nd=prompt('New Description',desc);if(!nt)return;await fetch(API+'/items/'+id,{method:'PUT',headers:headers(),body:JSON.stringify({title:nt,category:nc,location:nl,description:nd})});alert('Updated');loadItems()}
+async function delItem(id){if(!confirm('Delete?'))return;await fetch(API+'/items/'+id,{method:'DELETE',headers:headers()});loadItems()}
+async function loadMy(){if(!user)return myItems.innerHTML='Login first';let r=await fetch(API+'/items');let all=await r.json();let mine=all.filter(x=>x.reporterName===user.name);myItems.innerHTML=mine.map(x=>`<div>${x.title} - ${x.status} <button onclick="editItem(${x.id},'${x.title}','${x.category}','${x.location}','${x.description}')">Edit</button></div>`).join('')||'No reports yet';let rc=await fetch(API+'/my-claims',{headers:headers()});let cl=await rc.json();myClaims.innerHTML=cl.map(c=>`<div>${c.title} - <b>${c.status}</b> ${c.adminReason?'- Admin: '+c.adminReason:''}</div>`).join('')||'No claims yet'}
+async function loadAdmin(){let r=await fetch(API+'/admin/claims',{headers:headers()});let d=await r.json();adminClaims.innerHTML=d.map(c=>`<div class="card"><b>${c.title}</b> - Claim by ${c.claimantName}<br>Evidence (PRIVATE): ${c.evidence}<br>Status: ${c.status} ${c.adminReason?'- '+c.adminReason:''}<br><button class="green" onclick="reviewClaim(${c.id},'Approved')">Approve</button><button class="red" onclick="reviewClaim(${c.id},'Rejected')">Reject</button></div>`).join('')||'No claims';let ri=await fetch(API+'/items');let items=await ri.json();adminItems.innerHTML=items.map(x=>`<div>${x.title} - ${x.status} ${x.status!=='Returned'?`<button onclick="confirmReturn(${x.id})">Confirm Returned</button>`:''}</div>`).join('');let rs=await fetch(API+'/admin/stats',{headers:headers()});let s=await rs.json();adminStats.innerText=`Users: ${s.users} | Items: ${s.items} | Lost: ${s.lost} | Found: ${s.found} | Returned: ${s.claimed}`}
+async function reviewClaim(id,status){let reason=prompt('Admin Reason for '+status+':');await fetch(API+'/admin/claims/'+id,{method:'PUT',headers:headers(),body:JSON.stringify({status,reason})});loadAdmin()}
+async function confirmReturn(id){if(!confirm('Confirm this item was collected and returned?'))return;await fetch(API+'/admin/return/'+id,{method:'PUT',headers:headers()});alert('Returned confirmed');loadAdmin()}
+loadStats();
+</script></body></html>
