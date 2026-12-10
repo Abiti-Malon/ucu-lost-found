@@ -18,7 +18,6 @@ nav span{cursor:pointer}
 .btn-red{background:#D32F2F;color:white}
 .btn-white{background:white;color:#0B2C6B;border:2px solid #0B2C6B}
 .btn-green{background:#22c55e;color:white}
-.btn-dark{background:#1a1a1a;color:white}
 .redline{height:3px;background:#D32F2F;margin-top:10px;border-radius:10px}
 main{max-width:1100px;margin:auto;padding:16px}
 .hero{background:white;border-radius:16px;padding:24px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.06);border-top:4px solid #D32F2F}
@@ -47,11 +46,9 @@ label span{color:#111;font-weight:400;font-size:13px}
 footer{text-align:center;padding:20px;color:#888;font-size:13px}
 .welcome-box{background:#E8F0FF;border:2px solid #0B2C6B;color:#0B2C6B;padding:14px;border-radius:12px;text-align:center;font-size:18px;font-weight:800;margin:12px 0}
 .back{background:#ddd;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:700}
-.tab{display:flex;gap:8px;justify-content:center;margin:10px 0}
-.tab button{flex:1;padding:10px;border-radius:8px;border:2px solid #0B2C6B;font-weight:800;cursor:pointer}
-.tab .on{background:#0B2C6B;color:white}
-.tab .off{background:white;color:#0B2C6B}
 .detail{background:#F4F7FB;border-radius:10px;padding:12px;margin-bottom:12px}
+.staff-link{color:#ccc;font-size:11px;cursor:pointer;text-decoration:none}
+.staff-link:hover{color:#0B2C6B}
 </style>
 </head>
 <body>
@@ -61,43 +58,51 @@ footer{text-align:center;padding:20px;color:#888;font-size:13px}
 <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="goHome()">
 <img src="/logo.png" class="logo"><div><div style="font-weight:800;font-size:18px">UCU Lost &amp; Found</div><div style="font-size:11px;opacity:.85">Arua Campus</div></div>
 </div>
-<nav id="navGuest"><span onclick="show('home')">Home</span><span onclick="show('login')">Login</span><span onclick="show('register')">Register</span></nav>
+<nav id="navGuest"><span onclick="show('login')">Login</span><span onclick="show('register')">Register</span></nav>
 <nav id="navUser" class="hidden"><span onclick="show('dashboard')">Dashboard</span><span onclick="goReport()">Report item</span><span onclick="goHome()">Browse</span><span onclick="show('dashboard')">My reports</span><span onclick="show('dashboard')">My claims</span><button class="btn btn-outline" style="padding:6px 14px" onclick="logout()">Log out</button></nav>
 </div><div class="redline"></div>
 </header>
 
-<!-- LOGIN FIRST -->
+<!-- FIRST PAGE - ONLY LOGIN / REGISTER - NOTHING ELSE -->
 <div id="page-login"><div class="box box-small" style="text-align:center">
 <img src="/logo.png" style="height:80px"><h1 style="color:#0B2C6B;font-size:20px;margin:8px 0">UGANDA CHRISTIAN UNIVERSITY</h1>
 <p style="color:#D32F2F;font-weight:600;margin:0">A Centre of Excellence in the Heart of Africa</p>
 <p style="color:#666;font-size:14px;margin-top:10px">Lost something on campus 🛒 or found something that belongs to someone else? 💡<br>Report it and help it get back to its owner.</p>
-<div class="tab"><button id="tabStudent" class="on" onclick="switchLogin('student')">Student Login</button><button id="tabAdmin" class="off" onclick="switchLogin('admin')">Admin Login</button></div>
+<h2 style="color:#0B2C6B">Do you have an account?</h2>
+<!-- STUDENT LOGIN ONLY - NO ADMIN TAB HERE -->
 <div id="loginStudentForm">
 <input id="lName" placeholder="Your Full Name - e.g. John Okello"><br><br>
 <input id="lEmail" placeholder="Student Email - e.g. john@students.ucu.ac.ug"><br><br>
 <input id="lPass" type="password" placeholder="Password"><br><br>
-<button class="btn btn-blue" style="width:100%;padding:12px" onclick="loginStudent()">Sign In as Student</button>
+<button class="btn btn-blue" style="width:100%;padding:12px" onclick="loginStudent()">Log In as Student</button>
 <p style="font-size:12px;color:#888">Students MUST use UCU email: @ucu.ac.ug</p>
 </div>
-<div id="loginAdminForm" class="hidden">
-<h3 style="color:#D32F2F">Admin Login</h3>
-<p style="font-size:13px;color:#666">For Admin only. If you are a student, use Student Login.</p>
-<input id="aEmail" placeholder="Admin Email"><br><br>
-<input id="aPass" type="password" placeholder="Admin Password"><br><br>
-<button class="btn btn-red" style="width:100%;padding:12px" onclick="loginAdmin()">Sign In as Admin</button>
-</div>
-<p>Don't have account? <b onclick="show('register')" style="color:#0B2C6B;cursor:pointer;text-decoration:underline">Create an account</b></p>
+<hr>
+<p>Don't have an account?</p>
+<button class="btn btn-red" style="width:100%;padding:12px" onclick="show('register')">Create an account</button>
+</div></div>
+
+<!-- ADMIN LOGIN - HIDDEN, ONLY VIA STAFF LINK AT BOTTOM -->
+<div id="page-adminlogin" class="hidden"><div class="box box-small" style="text-align:center">
+<img src="/logo.png" style="height:70px">
+<h2 style="color:#D32F2F">Staff Login</h2>
+<p style="font-size:13px;color:#666">Staff only.</p>
+<input id="aEmail" placeholder="Staff Email"><br><br>
+<input id="aPass" type="password" placeholder="Staff Password"><br><br>
+<button class="btn btn-red" style="width:100%;padding:12px" onclick="loginAdmin()">Sign In as Staff</button><br><br>
+<button class="btn btn-white" style="width:100%" onclick="show('login')">← Back to Student Login</button>
 </div></div>
 
 <!-- REGISTER -->
 <div id="page-register" class="hidden"><div class="box box-small" style="text-align:center">
 <img src="/logo.png" style="height:70px">
 <h2 style="color:#0B2C6B">Create an account</h2>
+<p style="color:#666;font-size:14px">Create your student account to report and claim items.</p>
 <input id="regName" placeholder="Your Full Name"><br><br>
 <input id="regEmail" placeholder="Student Email - @ucu.ac.ug"><br><br>
 <input id="regPass" type="password" placeholder="Password"><br><br>
 <button class="btn btn-red" style="width:100%;padding:12px" onclick="register()">Create an account</button>
-<p>Already have account? <b onclick="show('login')" style="color:#0B2C6B;cursor:pointer">Log in</b></p>
+<p>Already have an account? <b onclick="show('login')" style="color:#0B2C6B;cursor:pointer">Log In</b></p>
 </div></div>
 
 <!-- HOME -->
@@ -107,7 +112,7 @@ footer{text-align:center;padding:20px;color:#888;font-size:13px}
 <p class="sub">A Centre of Excellence in the Heart of Africa — ARUA CAMPUS</p>
 <div id="welcome" class="welcome-box">Welcome!</div>
 <p style="color:#333;font-size:17px;text-align:left">Lost something on campus 🛒 or found something that belongs to someone else? 💡<br>Report it and help it get back to its owner.</p>
-<div style="display:flex;gap:10px"><button class="btn btn-blue" onclick="show('login')">Log in</button><button class="btn btn-white" onclick="show('register')">Create an account</button></div>
+<div style="display:flex;gap:10px"><button class="btn btn-red" style="padding:11px 22px" onclick="show('report')">Report Lost Item</button><button class="btn btn-white" onclick="show('dashboard')">My Reports</button></div>
 </div>
 <input id="search" placeholder="Search Bag, Laptop, Library..." oninput="render()" style="margin-top:16px">
 <div style="display:flex;gap:8px;margin:14px 0">
@@ -137,34 +142,34 @@ footer{text-align:center;padding:20px;color:#888;font-size:13px}
 </div>
 </main></div>
 
-<!-- CLAIM FORM -->
+<!-- CLAIM -->
 <div id="page-claim" class="hidden"><main style="max-width:700px">
 <button class="back" onclick="goHome()">← Back to Browse</button>
 <h1 style="color:#0B2C6B;font-size:32px">Claim This Item</h1>
-<p style="color:#666">Tell Admin why this item is yours. Admin will preview your details before approving.</p>
+<p style="color:#666">Tell Admin why this item is yours. Only Admin will see your details. Other students cannot see your claim.</p>
 <div class="box" style="max-width:100%;margin:0">
 <div class="detail"><b>Item you are claiming:</b><div id="claimItemInfo"></div></div>
 <label>Your Full Name<input id="cName" placeholder="Your Full Name"></label>
 <label>Your Student Email<input id="cEmail" placeholder="Student Email - @ucu.ac.ug"></label>
 <label>Date You Lost / Found It<input id="cDate" type="date"></label>
 <label>Place You Lost / Found It<input id="cPlace" placeholder="e.g. Chapel, Library"></label>
-<label>Proof / Details of the Item<span><br>Describe colour, contents, marks - so Admin can verify it is yours.</span><textarea id="cProof" placeholder="e.g. My bag is black, has a teddybear inside, my books are inside..." style="min-height:90px"></textarea></label>
+<label>Proof / Details of the Item<span><br>Describe colour, contents, marks - so Admin can verify it is yours.</span><textarea id="cProof" placeholder="e.g. My bag is black, has a teddybear inside..." style="min-height:90px"></textarea></label>
 <button class="btn btn-red" style="width:100%;padding:13px;font-size:16px" onclick="submitClaim()">Submit Claim for Admin Preview</button>
 </div>
 </main></div>
 
-<!-- DASHBOARD - ADMIN APPROVES CLAIMS HERE -->
+<!-- DASHBOARD -->
 <div id="page-dashboard" class="hidden"><main>
 <h2 style="color:#0B2C6B">Dashboard - My Reports</h2>
 <div id="dashWelcome" style="color:#0B2C6B;font-weight:700"></div>
 <p id="dashStats"></p>
 <div id="dashList"></div>
-<h3 style="color:#0B2C6B">My Claims / Claims for Admin Preview</h3>
-<p style="color:#666;font-size:14px" id="claimHint">Admin sees: Name, Email, Date, Place, Proof + Item details. Admin clicks Approve or Reject.</p>
+<h3 style="color:#0B2C6B">My Claims</h3>
+<p style="color:#666;font-size:14px" id="claimHint"></p>
 <div id="claimList"><p style="color:#888">No claims yet.</p></div>
 </main></div>
 
-<footer>UCU Arua Campus • Lost &amp; Found • Blue • White • Red • © 2026</footer>
+<footer>UCU Arua Campus • Lost &amp; Found • Blue • White • Red • © 2026<br><span class="staff-link" onclick="show('adminlogin')">Staff</span></footer>
 
 <script>
 const PHOTOS={
@@ -185,20 +190,14 @@ let items=[
 {id:2,title:"Lap top",category:"Electronics",location:"Computer Lab",date:"7 Dec 2026",type:"Found",status:"Returned",desc:"A dell lap top",reporter:"Student"},
 ];
 let claims=[
-{id:101,itemTitle:"Lap top",itemCategory:"Electronics",itemLocation:"Computer Lab",itemDate:"7 Dec 2026",itemType:"Found",name:"ABITI MALON",email:"malon@studnts.ucu.ac.ug",date:"7 Dec 2026",place:"Computer Lab",proof:"My laptop is Dell, black",status:"Pending",itemId:2}
+{id:101,itemId:2,itemTitle:"Lap top",itemCategory:"Electronics",itemLocation:"Computer Lab",itemDate:"7 Dec 2026",itemType:"Found",name:"ABITI MALON",email:"malon@studnts.ucu.ac.ug",date:"7 Dec 2026",place:"Computer Lab",proof:"My laptop is Dell, black",status:"Pending"}
 ];
 let user=null, isAdmin=false, typeFilter="All", claimingId=null;
 function show(p){
-["home","report","login","register","dashboard","claim"].forEach(x=>document.getElementById("page-"+x).classList.toggle("hidden",x!==p));
+["home","report","login","register","dashboard","claim","adminlogin"].forEach(x=>document.getElementById("page-"+x).classList.toggle("hidden",x!==p));
 if(p==="dashboard") renderDash();
 if(p==="report" && user) document.getElementById("reportWelcome").textContent="Reporting as: "+user.name;
 window.scrollTo(0,0);
-}
-function switchLogin(mode){
-document.getElementById("loginStudentForm").classList.toggle("hidden",mode!=="student");
-document.getElementById("loginAdminForm").classList.toggle("hidden",mode!=="admin");
-document.getElementById("tabStudent").className=mode==="student"?"on":"off";
-document.getElementById("tabAdmin").className=mode==="admin"?"on":"off";
 }
 function goHome(){ if(!user){ alert("Please login first!"); show("login"); } else show("home"); }
 function goReport(){ if(!user){ alert("Please login as Student first!"); show("login"); } else show("report"); }
@@ -235,10 +234,9 @@ const it=items.find(i=>i.id===claimingId);
 const cl={id:Date.now(),itemId:it.id,itemTitle:it.title,itemCategory:it.category,itemLocation:it.location,itemDate:it.date,itemType:it.type,name:document.getElementById("cName").value.trim(),email:document.getElementById("cEmail").value.trim(),date:document.getElementById("cDate").value,place:document.getElementById("cPlace").value.trim(),proof:document.getElementById("cProof").value.trim(),status:"Pending"};
 if(!cl.name||!cl.email||!cl.date||!cl.place||!cl.proof) return alert("Fill ALL claim details - Name, Email, Date, Place, Proof");
 claims.unshift(cl);
-alert("Claim sent! Admin will preview your details.");
+alert("Claim sent! Only Admin will see your details.");
 show("dashboard");
 }
-// ADMIN APPROVE / REJECT - THIS WAS MISSING
 function approveClaim(id){
 if(!isAdmin) return alert("Only Admin can approve");
 const cl=claims.find(c=>c.id===id);
@@ -278,7 +276,7 @@ if(e==="malon@ucu.ac.ug"&&p==="Malon123"){
 user={email:e,name:"Malon (Admin)"}; isAdmin=true; afterLogin();
 document.getElementById("welcome").textContent="Welcome, Malon (Admin)!";
 show("dashboard");
-}else alert("Access Denied - Only Admin");
+}else alert("Access Denied - Only Staff");
 }
 function register(){
 const name=document.getElementById("regName").value.trim();
@@ -303,9 +301,12 @@ function renderDash(){
 document.getElementById("dashWelcome").textContent=user?("Welcome, "+user.name+"!"):"";
 document.getElementById("dashStats").textContent=`Total: ${items.length} | Lost: ${items.filter(i=>i.type==="Lost").length} | Found: ${items.filter(i=>i.type==="Found").length} | Returned: ${items.filter(i=>i.status==="Returned").length} | Claims: ${claims.length} | Approved: ${claims.filter(c=>c.status==="Approved").length}`;
 document.getElementById("dashList").innerHTML=items.map(i=>`<div style="background:white;padding:12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;gap:10px;align-items:center"><img src="${PHOTOS[i.category]}" style="width:50px;height:35px;object-fit:cover;border-radius:6px"><span><b>${i.title}</b> - ${i.category} - ${i.type} - ${i.status} - ${i.location} - ${i.date}</span></span><span style="color:#D32F2F;font-weight:700">${i.reporter}</span></div>`).join("");
-document.getElementById("claimList").innerHTML=claims.length?claims.map(c=>`<div style="background:white;border:2px solid #0B2C6B;padding:14px;border-radius:12px;margin-bottom:12px"><b>Claim for: ${c.itemTitle} (${c.itemCategory} • ${c.itemLocation} • ${c.itemDate})</b> <span class="badge ${c.status==="Approved"?"badge-approved":c.status==="Rejected"?"badge-rejected":"badge-pending"}">${c.status}</span><br><b>Name:</b> ${c.name}<br><b>Email:</b> ${c.email}<br><b>Date Lost/Found:</b> ${c.date}<br><b>Place:</b> ${c.place}<br><b>Proof / Details:</b> ${c.proof}<br>
+// PRIVACY: Student sees ONLY own claims, Admin sees ALL
+let visibleClaims = isAdmin ? claims : claims.filter(c=>user && c.email.toLowerCase()===user.email.toLowerCase());
+document.getElementById("claimHint").textContent=isAdmin?"You are Staff - you see ALL claims. Click Approve or Reject.":"Your claims are private - other students cannot see them. Only Staff can see them.";
+document.getElementById("claimList").innerHTML=visibleClaims.length?visibleClaims.map(c=>`<div style="background:white;border:2px solid #0B2C6B;padding:14px;border-radius:12px;margin-bottom:12px"><b>Claim for: ${c.itemTitle} (${c.itemCategory} • ${c.itemLocation} • ${c.itemDate})</b> <span class="badge ${c.status==="Approved"?"badge-approved":c.status==="Rejected"?"badge-rejected":"badge-pending"}">${c.status}</span><br><b>Name:</b> ${c.name}<br><b>Email:</b> ${c.email}<br><b>Date Lost/Found:</b> ${c.date}<br><b>Place:</b> ${c.place}<br><b>Proof / Details:</b> ${c.proof}<br>
 ${isAdmin && c.status==="Pending"?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-green" onclick="approveClaim(${c.id})">✅ Approve Claim</button><button class="btn btn-red" onclick="rejectClaim(${c.id})">❌ Reject Claim</button></div>`:""}
-${!isAdmin?`<p style="color:#666;font-size:13px">Status: ${c.status} - Wait for Admin to approve</p>`:""}
+${!isAdmin?`<p style="color:#666;font-size:13px">Status: ${c.status} - Wait for Staff to approve</p>`:""}
 </div>`).join(""):`<p style="color:#888">No claims yet.</p>`;
 }
 document.getElementById("rCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
