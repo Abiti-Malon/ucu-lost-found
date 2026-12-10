@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-const API = 'http://localhost:5000/api';
+const API = 'https://ucu-lost-found-malon.onrender.com'
 
 export default function App() {
   const [user, setUser] = useState(null);
