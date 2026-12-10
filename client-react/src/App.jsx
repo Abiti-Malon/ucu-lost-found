@@ -162,7 +162,7 @@ export default function App() {
           <hr /><p>Don&apos;t have an account?</p>
           <button className="btn btn-red" style={{ width: "100%", padding: 12 }} onClick={() => setPage("register")}>Create an account</button>
           <br /><br />
-          <button className="btn btn-white" style={{ width: "100%", padding: 12, color: "#0B2C6B", border: "2px solid #0B2C6B" }} onClick={() => setPage("adminlogin")}>Admin SLogin</button>
+          <button className="btn btn-white" style={{ width: "100%", padding: 12, color: "#0B2C6B", border: "2px solid #0B2C6B" }} onClick={() => setPage("adminlogin")}>Admin Login</button>
         </div></div>
       )}
 
@@ -271,8 +271,7 @@ export default function App() {
                 <span style={{ color: "#D32F2F", fontWeight: 700 }}>{i.reporter}</span>
               </div>
             ))}
-          </div
-          
+          </div>
           <h3 style={{ color: "#0B2C6B" }}>My Claims</h3>
           <p style={{ color: "#666", fontSize: 14 }}>{isAdmin ? "You are Admin - you see ALL claims. Click Approve or Reject." : "Your claims are private - other students cannot see them. Only Admin can see them."}</p>
           <div>
