@@ -39,5 +39,5 @@ footer{text-align:center;padding:20px;color:#888;font-size:13px}
 .welcome-box{background:#E8F0FF;border:2px solid #0B2C6B;color:#0B2C6B;padding:14px;border-radius:12px;text-align:center;font-size:18px;font-weight:800;margin:12px 0}
 .back{background:#ddd;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:700}
 .detail{background:#F4F7FB;border-radius:10px;padding:12px;margin-bottom:12px}
-.staff-link{color:#ccc;font-size:11px;cursor:pointer}
-.staff-link:hover{color:#0B2C6B}
+.staff-link{color:#0B2C6B;font-size:18px;font-weight:800;cursor:pointer;text-decoration:underline;padding:10px;display:inline-block}
+.staff-link:hover{color:#D32F2F}
