@@ -6,7 +6,9 @@ const jwt = require('jsonwebtoken');
 const app = express();
 app.use(cors());
 app.use(express.json());
-
+app.get('/', (req, res) => {
+  res.send('UCU Lost & Found Backend is LIVE!');
+});
 let users = [
   { id: '1', name: 'Admin', email: 'admin@ucu.ac.ug', studentId: 'ADMIN', password: bcrypt.hashSync('admin123', 10), role: 'admin' }
 ];
