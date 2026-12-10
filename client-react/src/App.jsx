@@ -161,6 +161,8 @@ export default function App() {
           <p style={{ fontSize: 12, color: "#888" }}>Students MUST use UCU email: @ucu.ac.ug</p>
           <hr /><p>Don&apos;t have an account?</p>
           <button className="btn btn-red" style={{ width: "100%", padding: 12 }} onClick={() => setPage("register")}>Create an account</button>
+          <br /><br />
+          <button className="btn btn-white" style={{ width: "100%", padding: 12, color: "#0B2C6B", border: "2px solid #0B2C6B" }} onClick={() => setPage("adminlogin")}>Staff Login</button>
         </div></div>
       )}
 
