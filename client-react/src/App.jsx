@@ -1,249 +1,201 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react'
 
-const API = 'https://ucu-lost-found-malon.onrender.com'
+const BLUE = "#0B2C6B"
+const RED = "#D32F2F"
 
-export default function App() {
-  const [user, setUser] = useState(null);
-  const [items, setItems] = useState([]);
-  const [claims, setClaims] = useState([]);
-  const [view, setView] = useState('dashboard');
-  const [tab, setTab] = useState('student');
-  const [form, setForm] = useState({ name: '', email: '', studentId: '', password: '' });
-  const [msg, setMsg] = useState('');
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('All');
-  const [claimForm, setClaimForm] = useState({ itemId: '', privateDescription: '' });
-  const [reportForm, setReportForm] = useState({ title: '', category: 'Wallet', location: '', description: '', status: 'found' });
-
-  const loadData = async () => {
-    try {
-      const i = await fetch(`${API}/items`).then(r => r.json());
-      setItems(Array.isArray(i) ? i : []);
-      const c = await fetch(`${API}/claims`).then(r => r.json());
-      setClaims(Array.isArray(c) ? c : []);
-    } catch (e) { console.log(e); }
-  };
-
-  useEffect(() => { loadData(); }, []);
-
-  const handleAuth = async (type) => {
-    setMsg('');
-    try {
-      const res = await fetch(`${API}/auth/${type}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
-      });
-      const data = await res.json();
-      if (!res.ok) { setMsg(data.message || 'Error'); return; }
-      if (type === 'login') {
-        localStorage.setItem('token', data.token);
-        setUser(data.user);
-        setMsg('Welcome ' + data.user.name);
-        loadData();
-      } else {
-        setMsg('Registered! Now click Login.');
-      }
-    } catch (e) { setMsg('Server error - is backend running?'); }
-  };
-
-  const logout = () => { localStorage.removeItem('token'); setUser(null); setView('dashboard'); };
-
-  const submitClaim = async () => {
-    if (!claimForm.itemId || !claimForm.privateDescription) { setMsg('Fill item + private description'); return; }
-    const item = items.find(x => String(x.id) === String(claimForm.itemId));
-    await fetch(`${API}/claims`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        itemId: claimForm.itemId,
-        itemTitle: item?.title || 'Item',
-        claimantName: user?.name || form.name || 'Student',
-        claimantEmail: user?.email || form.email,
-        privateDescription: claimForm.privateDescription,
-        status: 'pending'
-      })
-    });
-    setClaimForm({ itemId: '', privateDescription: '' });
-    setMsg('Claim submitted! Admin will review.');
-    loadData();
-    setView('claims');
-  };
-
-  // ===== APPROVE / REJECT =====
-  const updateClaim = async (id, status) => {
-    await fetch(`${API}/claims/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status })
-    });
-    setMsg(status === 'approved' ? 'Claim Approved ✅' : 'Claim Rejected ❌');
-    loadData();
-  };
-
-  const submitReport = async () => {
-    if (!reportForm.title) { setMsg('Fill title'); return; }
-    await fetch(`${API}/items`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...reportForm, date: new Date().toISOString().slice(0, 10) })
-    });
-    setReportForm({ title: '', category: 'Wallet', location: '', description: '', status: 'found' });
-    setMsg('Item reported!');
-    loadData();
-    setView('items');
-  };
-
-  if (!user) {
-    return (
-      <div style={{ maxWidth: 480, margin: '40px auto', fontFamily: 'Arial', padding: 15 }}>
-        <h1 style={{ textAlign: 'center', color: '#1a3a5c' }}>🎓 UCU Lost &amp; Found</h1>
-        <p style={{ textAlign: 'center', color: '#666' }}>Uganda Christian University - Lost &amp; Found System</p>
-        <div style={{ background: 'white', padding: 20, borderRadius: 10, boxShadow: '0 2px 10px rgba(0,0,0,0.1)' }}>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={() => setTab('student')} style={{ flex: 1, padding: 12, background: tab === 'student' ? '#1a3a5c' : '#e9ecef', color: tab === 'student' ? 'white' : 'black', border: 'none', borderRadius: 6, fontWeight: 'bold' }}>Student Login</button>
-            <button onClick={() => setTab('admin')} style={{ flex: 1, padding: 12, background: tab === 'admin' ? '#1a3a5c' : '#e9ecef', color: tab === 'admin' ? 'white' : 'black', border: 'none', borderRadius: 6, fontWeight: 'bold' }}>Admin Login</button>
-          </div>
-          <h3>{tab === 'admin' ? 'Admin Login' : 'Student Login'}</h3>
-          {msg && <div style={{ background: '#d4edda', padding: 10, borderRadius: 6 }}>{msg}</div>}
-          {tab === 'student' && <><label>Full Name</label><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g. Abiti Malon" style={inp} /></>}
-          <label>Email</label><input value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="you@gmail.com" style={inp} />
-          {tab === 'student' && <><label>Student ID</label><input value={form.studentId} onChange={e => setForm({ ...form, studentId: e.target.value })} placeholder="e.g. M25/ASC/DIT/001" style={inp} /></>}
-          <label>Password</label><input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="12345678" style={inp} />
-          {tab === 'student' && <button onClick={() => handleAuth('register')} style={{ ...btn, background: '#28a745' }}>Create Account - Student</button>}
-          <button onClick={() => handleAuth('login')} style={{ ...btn, background: '#007bff' }}>{tab === 'admin' ? 'Login as Admin' : 'Login'}</button>
-          <p style={{ fontSize: 12, color: '#666', textAlign: 'center' }}>Admin: admin@ucu.ac.ug / admin123</p>
-        </div>
-      </div>
-    );
-  }
-
-  const isAdmin = user.role === 'admin';
-  const filteredItems = items.filter(it => {
-    const matchSearch = (it.title + ' ' + it.description + ' ' + it.location).toLowerCase().includes(search.toLowerCase());
-    const matchFilter = filter === 'All' || it.status === filter.toLowerCase() || it.category === filter;
-    return matchSearch && matchFilter;
-  });
-
-  return (
-    <div style={{ maxWidth: 1000, margin: '0 auto', fontFamily: 'Arial', padding: 15, background: '#f4f6f9', minHeight: '100vh' }}>
-      <header style={{ background: '#1a3a5c', color: 'white', padding: 15, borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <div><h2 style={{ margin: 0 }}>🎓 UCU Lost &amp; Found</h2><small>Uganda Christian University</small></div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => setView('dashboard')} style={navBtn}>📊 Dashboard</button>
-          <button onClick={() => setView('items')} style={navBtn}>🔍 Items</button>
-          <button onClick={() => setView('report')} style={navBtn}>📝 Report Item</button>
-          <span>Welcome, {user.name}</span>
-          <button onClick={logout} style={{ background: '#ffcc00', border: 'none', padding: '8px 12px', borderRadius: 6, fontWeight: 'bold', cursor: 'pointer' }}>Logout</button>
-        </div>
-      </header>
-
-      {msg && <div style={{ background: '#d4edda', padding: 10, borderRadius: 6, marginTop: 10 }}>{msg}</div>}
-
-      <div style={{ display: 'flex', gap: 10, margin: '15px 0', flexWrap: 'wrap' }}>
-        <div style={stat}><div style={{ fontSize: 26 }}>📦 {items.length}</div><div>Total Items</div></div>
-        <div style={stat}><div style={{ fontSize: 26 }}>🔔 {claims.length}</div><div>Claims ({claims.length})</div></div>
-        <div style={stat}><div style={{ fontSize: 26 }}>✅ {claims.filter(c => c.status === 'approved').length}</div><div>Recovered</div></div>
-        <div style={stat}><div style={{ fontSize: 26 }}>📍 {items.filter(i => i.status === 'found').length}</div><div>Found Items</div></div>
-      </div>
-
-      <div style={{ display: 'flex', gap: 10, marginBottom: 15 }}>
-        <button onClick={() => setView('items')} style={tabBtn(view === 'items')}>Lost Items ({items.length})</button>
-        <button onClick={() => setView('claims')} style={tabBtn(view === 'claims')}>Claims ({claims.length})</button>
-        {isAdmin && <button onClick={() => setView('claims')} style={tabBtn(view === 'claims')}>👑 Admin Claims ({claims.length})</button>}
-      </div>
-
-      {(view === 'dashboard' || view === 'items') && (
-        <div>
-          <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 Search items..." style={{ flex: 1, padding: 10, borderRadius: 6, border: '1px solid #ddd' }} />
-            <select value={filter} onChange={e => setFilter(e.target.value)} style={{ padding: 10, borderRadius: 6 }}>
-              <option>All</option><option>Found</option><option>Lost</option>
-            </select>
-          </div>
-          <h3>Found Items</h3>
-          {filteredItems.map(it => (
-            <div key={it.id} style={card}>
-              <h4 style={{ margin: '0 0 5px' }}>{it.title} - {it.category}</h4>
-              <p style={{ margin: '5px 0' }}>{it.description}</p>
-              <p style={{ fontSize: 13, color: '#666' }}>📍 {it.location} | 📅 {it.date || ''} | Status: {it.status}</p>
-              <button onClick={() => { setClaimForm({ ...claimForm, itemId: String(it.id) }); setView('claims'); }} style={{ background: '#28a745', color: 'white', border: 'none', padding: '8px 12px', borderRadius: 6, cursor: 'pointer' }}>Claim This Item</button>
-            </div>
-          ))}
-          {filteredItems.length === 0 && <p>No items found.</p>}
-        </div>
-      )}
-
-      {view === 'claims' && (
-        <div>
-          <h3>Claims For Approval - {claims.length}</h3>
-
-          {!isAdmin && (
-            <div style={card}>
-              <h4>Submit a Claim</h4>
-              <label>Select Item</label>
-              <select value={claimForm.itemId} onChange={e => setClaimForm({ ...claimForm, itemId: e.target.value })} style={inp}>
-                <option value="">-- Select Item --</option>
-                {items.map(it => <option key={it.id} value={it.id}>{it.title}</option>)}
-              </select>
-              <label>Private Description / Evidence (Only Admin sees this)</label>
-              <textarea value={claimForm.privateDescription} onChange={e => setClaimForm({ ...claimForm, privateDescription: e.target.value })} placeholder="Describe your item privately - e.g. color, contents, marks..." style={inp} rows={3} />
-              <button onClick={submitClaim} style={{ ...btn, background: '#28a745' }}>Submit Claim</button>
-            </div>
-          )}
-
-          {claims.map(c => (
-            <div key={c.id} style={card}>
-              <b>Claim for: {c.itemTitle || 'Item #' + c.itemId}</b>
-              <p>Claimant: {c.claimantName} ({c.claimantEmail})</p>
-              <p>Status: <span style={{ background: c.status === 'approved' ? '#d4edda' : c.status === 'rejected' ? '#f8d7da' : '#fff3cd', padding: '2px 10px', borderRadius: 10, fontWeight: 'bold' }}>{c.status}</span></p>
-              {isAdmin ? (
-                <div style={{ background: '#fff3cd', padding: 10, borderRadius: 6, border: '1px solid #ffe69c' }}>
-                  <b>🔒 Private Evidence (Admin Only):</b>
-                  <p style={{ margin: '5px 0 0' }}>{c.privateDescription || c.description || 'No private description provided'}</p>
-                  {/* APPROVE / REJECT BUTTONS */}
-                  {c.status === 'pending' ? (
-                    <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
-                      <button onClick={() => updateClaim(c.id, 'approved')} style={{ flex: 1, background: '#28a745', color: 'white', border: 'none', padding: '10px', borderRadius: 6, fontWeight: 'bold', cursor: 'pointer' }}>✅ Approve</button>
-                      <button onClick={() => updateClaim(c.id, 'rejected')} style={{ flex: 1, background: '#dc3545', color: 'white', border: 'none', padding: '10px', borderRadius: 6, fontWeight: 'bold', cursor: 'pointer' }}>❌ Reject</button>
-                    </div>
-                  ) : (
-                    <p style={{ marginTop: 10, fontWeight: 'bold' }}>{c.status === 'approved' ? '✅ This claim was Approved' : '❌ This claim was Rejected'}</p>
-                  )}
-                </div>
-              ) : (
-                <p style={{ color: '#888', fontSize: 13 }}>🔒 Private evidence hidden - only Admin can see it.</p>
-              )}
-            </div>
-          ))}
-          {claims.length === 0 && <p>No claims yet. Claim an item to see it here.</p>}
-        </div>
-      )}
-
-      {view === 'report' && (
-        <div style={card}>
-          <h3>Report Found / Lost Item</h3>
-          <label>Title</label><input value={reportForm.title} onChange={e => setReportForm({ ...reportForm, title: e.target.value })} style={inp} />
-          <label>Category</label>
-          <select value={reportForm.category} onChange={e => setReportForm({ ...reportForm, category: e.target.value })} style={inp}>
-            <option>Wallet</option><option>ID</option><option>Phone</option><option>Bag</option><option>Book</option><option>Other</option>
-          </select>
-          <label>Location</label><input value={reportForm.location} onChange={e => setReportForm({ ...reportForm, location: e.target.value })} style={inp} />
-          <label>Description</label><textarea value={reportForm.description} onChange={e => setReportForm({ ...reportForm, description: e.target.value })} style={inp} rows={3} />
-          <label>Status</label>
-          <select value={reportForm.status} onChange={e => setReportForm({ ...reportForm, status: e.target.value })} style={inp}>
-            <option value="found">Found</option><option value="lost">Lost</option>
-          </select>
-          <button onClick={submitReport} style={{ ...btn, background: '#007bff' }}>Submit Report</button>
-        </div>
-      )}
-    </div>
-  );
+// AUTOMATIC PHOTOS - Student does NOT paste link, photo comes by category
+const CATEGORY_PHOTOS = {
+  "Bags": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80",
+  "Electronics": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80",
+  "Phones": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&q=80",
+  "Books": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=800&q=80",
+  "ID / Cards": "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80",
+  "Keys": "https://images.unsplash.com/photo-1449408632837-a5490b9c603d?w=800&q=80",
+  "Clothing": "https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&q=80",
+  "Shoes": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80",
+  "Bottles": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800&q=80",
+  "Umbrella": "https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=800&q=80",
+  "Others": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80",
 }
 
-const inp = { width: '100%', padding: 10, margin: '8px 0', border: '1px solid #ddd', borderRadius: 6, boxSizing: 'border-box' };
-const btn = { width: '100%', padding: 12, border: 'none', borderRadius: 6, color: 'white', fontSize: 16, marginTop: 10, cursor: 'pointer' };
-const navBtn = { background: 'rgba(255,255,255,0.2)', color: 'white', border: 'none', padding: '8px 12px', borderRadius: 6, cursor: 'pointer' };
-const tabBtn = (active) => ({ flex: 1, padding: 12, border: 'none', borderRadius: 6, background: active ? '#1a3a5c' : '#ddd', color: active ? 'white' : 'black', fontWeight: 'bold', cursor: 'pointer' });
-const stat = { flex: 1, minWidth: 120, background: 'white', padding: 15, borderRadius: 8, textAlign: 'center', fontWeight: 'bold', boxShadow: '0 1px 5px rgba(0,0,0,0.1)' };
-const card = { background: 'white', padding: 15, borderRadius: 8, marginBottom: 10, boxShadow: '0 1px 5px rgba(0,0,0,0.1)' };
+const CATEGORIES = ["All", "Bags", "Electronics", "Phones", "Books", "ID / Cards", "Keys", "Clothing", "Shoes", "Bottles", "Umbrella", "Others"]
+
+const initialItems = [
+  { id: 1, title: "Black Bag", category: "Bags", location: "Chapel", date: "22 Nov 2026", type: "Lost", status: "Open", desc: "Black bag lost near chapel. Contains books.", img: CATEGORY_PHOTOS["Bags"], reporter: "Student" },
+  { id: 2, title: "Silver Laptop", category: "Electronics", location: "Library", date: "22 Nov 2026", type: "Found", status: "Open", desc: "Silver laptop found in library. Come identify.", img: CATEGORY_PHOTOS["Electronics"], reporter: "Student" },
+  { id: 3, title: "iPhone", category: "Phones", location: "Lecture Hall 2", date: "23 Nov 2026", type: "Lost", status: "Open", desc: "Black iPhone lost in lecture hall.", img: CATEGORY_PHOTOS["Phones"], reporter: "Student" },
+]
+
+export default function App(){
+  const [user, setUser] = useState(null)
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [page, setPage] = useState('home')
+  const [items, setItems] = useState(initialItems)
+  const [filter, setFilter] = useState('All')
+  const [typeFilter, setTypeFilter] = useState('All')
+  const [search, setSearch] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [form, setForm] = useState({ title:'', category:'Bags', location:'', date:'', type:'Lost', desc:'' })
+
+  // LOGIN - AUTO GO
+  const loginStudent = () => {
+    if(!email || !password) return alert("Enter email & password")
+    setUser({ email, name: email.split('@')[0] })
+    setIsAdmin(false); setPage('home')
+    alert("Welcome Student! You can now report Lost items.")
+  }
+  const loginAdmin = () => {
+    if(email === "malon@ucu.ac.ug" && password === "Malon123"){
+      setUser({ email, name: "Malon (Admin)" }); setIsAdmin(true); setPage('dashboard')
+    } else alert("Access Denied - Only Malon (Admin)")
+  }
+
+  // REPORT - STUDENT ONLY, PHOTO AUTOMATIC
+  const submitReport = (e) => {
+    e.preventDefault()
+    if(!user) return alert("Please login as Student first")
+    const newItem = { id: Date.now(), ...form, status: "Open", reporter: user.name, img: CATEGORY_PHOTOS[form.category] }
+    setItems([newItem, ...items]); setPage('home'); alert("Lost item reported! Thank you.")
+    setForm({ title:'', category:'Bags', location:'', date:'', type:'Lost', desc:'' })
+  }
+
+  const filtered = items.filter(i =>
+    (filter==='All' || i.category===filter) &&
+    (typeFilter==='All' || i.type===typeFilter) &&
+    (i.title+i.location+i.category).toLowerCase().includes(search.toLowerCase())
+  )
+
+  return (
+    <div style={{fontFamily:'Inter, system-ui, sans-serif', background:'#F4F7FB', minHeight:'100vh'}}>
+      {/* HEADER */}
+      <header style={{background:BLUE, color:'white', padding:'12px 16px', position:'sticky', top:0, zIndex:10}}>
+        <div style={{maxWidth:1100, margin:'0 auto', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+          <div style={{display:'flex', alignItems:'center', gap:10, cursor:'pointer'}} onClick={()=>setPage('home')}>
+            <img src="/logo.png" alt="UCU" style={{height:44, background:'white', borderRadius:8, padding:2}} />
+            <div><div style={{fontWeight:800, fontSize:18, lineHeight:1}}>UCU Lost &amp; Found</div><div style={{fontSize:11, opacity:.85}}>Arua Campus</div></div>
+          </div>
+          <nav style={{display:'flex', gap:14, fontSize:14, alignItems:'center'}}>
+            <span onClick={()=>setPage('home')} style={{cursor:'pointer'}}>Home</span>
+            <span onClick={()=>setPage('report')} style={{cursor:'pointer'}}>Report</span>
+            {user ? <><span onClick={()=>setPage('dashboard')} style={{cursor:'pointer'}}>My Reports</span><button onClick={()=>{setUser(null); setIsAdmin(false); setPage('home')}} style={{background:RED, color:'white', border:'none', padding:'7px 14px', borderRadius:20, cursor:'pointer'}}>Logout</button></> : <><span onClick={()=>setPage('login')} style={{cursor:'pointer'}}>Login</span><button onClick={()=>setPage('register')} style={{background:'white', color:BLUE, border:'none', padding:'7px 14px', borderRadius:20, fontWeight:700, cursor:'pointer'}}>Register</button></>}
+          </nav>
+        </div>
+        <div style={{height:3, background:RED, marginTop:10, borderRadius:10}}></div>
+      </header>
+
+      {page==='home' && (
+        <main style={{maxWidth:1100, margin:'0 auto', padding:16}}>
+          {/* HERO */}
+          <div style={{background:'white', borderRadius:16, padding:24, textAlign:'center', boxShadow:'0 4px 20px rgba(0,0,0,.06)', borderTop:`4px solid ${RED}`}}>
+            <img src="/logo.png" alt="UCU Logo" style={{height:90, margin:'0 auto'}} />
+            <h1 style={{color:BLUE, fontSize:26, margin:'10px 0 4px'}}>UGANDA CHRISTIAN UNIVERSITY</h1>
+            <p style={{color:RED, fontWeight:600, margin:0}}>A Centre of Excellence in the Heart of Africa — ARUA CAMPUS</p>
+            <p style={{color:'#555'}}>Lost something on campus? A student reports it here and it gets back to its owner.</p>
+            <div style={{display:'flex', gap:10, justifyContent:'center', flexWrap:'wrap'}}>
+              {!user && <button onClick={()=>setPage('login')} style={{background:BLUE, color:'white', border:'none', padding:'11px 22px', borderRadius:8, fontWeight:700}}>Log in</button>}
+              <button onClick={()=>setPage('report')} style={{background:RED, color:'white', border:'none', padding:'11px 22px', borderRadius:8, fontWeight:700}}>Report Lost Item</button>
+              <button onClick={()=>setPage('register')} style={{background:'white', color:BLUE, border:`2px solid ${BLUE}`, padding:'10px 20px', borderRadius:8, fontWeight:700}}>Create an account</button>
+            </div>
+            {user && <p style={{marginTop:10, color:BLUE}}>Hi {user.name} {isAdmin ? "(Admin - Malon)" : "(Student)"} — You can report lost items.</p>}
+          </div>
+
+          {/* SEARCH */}
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Bag, Laptop, Library..." style={{width:'100%', padding:12, borderRadius:10, border:'1px solid #ddd', background:'white', marginTop:16}} />
+
+          {/* CATEGORY WITH PHOTOS - AUTOMATIC */}
+          <h3 style={{color:BLUE, margin:'16px 0 6px'}}>Categories</h3>
+          <div style={{display:'flex', gap:10, overflowX:'auto', paddingBottom:6}}>
+            {CATEGORIES.map(c => (
+              <div key={c} onClick={()=>setFilter(c)} style={{minWidth:95, textAlign:'center', cursor:'pointer', background: filter===c ? BLUE : 'white', color: filter===c ? 'white' : BLUE, borderRadius:12, padding:8, boxShadow:'0 2px 8px rgba(0,0,0,.06)', border: filter===c ? `2px solid ${RED}` : '2px solid transparent'}}>
+                {c !== 'All' ? <img src={CATEGORY_PHOTOS[c]} style={{width:70, height:45, objectFit:'cover', borderRadius:8}} alt={c} /> : <div style={{height:45, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:800, fontSize:20}}>ALL</div>}
+                <div style={{fontSize:12, fontWeight:700, marginTop:4}}>{c}</div>
+                <div style={{fontSize:11, opacity:.8}}>{c==='All' ? items.length : items.filter(i=>i.category===c).length} items</div>
+              </div>
+            ))}
+          </div>
+
+          {/* LOST / FOUND FILTER */}
+          <div style={{display:'flex', gap:8, margin:'10px 0'}}>
+            {['All','Lost','Found'].map(f=> <button key={f} onClick={()=>setTypeFilter(f)} style={{padding:'8px 18px', borderRadius:20, border:'none', background: typeFilter===f ? RED : 'white', color: typeFilter===f ? 'white' : BLUE, fontWeight:700}}>{f}</button>)}
+          </div>
+
+          {/* CARDS */}
+          <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))', gap:16}}>
+            {filtered.map(item=>(
+              <div key={item.id} style={{background:'white', borderRadius:14, overflow:'hidden', boxShadow:'0 4px 16px rgba(0,0,0,.07)'}}>
+                <div style={{position:'relative'}}><img src={item.img} style={{width:'100%', height:180, objectFit:'cover'}} alt={item.title} />
+                  <span style={{position:'absolute', top:10, left:10, background: item.type==='Lost'? RED : BLUE, color:'white', padding:'4px 10px', borderRadius:20, fontSize:12, fontWeight:700}}>{item.type}</span>
+                  <span style={{position:'absolute', top:10, right:10, background: item.status==='Returned' ? '#22c55e' : '#f59e0b', color:'white', padding:'4px 10px', borderRadius:20, fontSize:12}}>{item.status}</span>
+                </div>
+                <div style={{padding:14}}>
+                  <h3 style={{margin:'0 0 4px', color:BLUE}}>{item.title}</h3>
+                  <p style={{fontSize:13, color:'#666', margin:'0 0 6px'}}>{item.category} • {item.location} • {item.date}</p>
+                  <p style={{fontSize:14, color:'#333'}}>{item.desc}</p>
+                  <p style={{fontSize:12, color:'#888'}}>Reported by: {item.reporter} (Student)</p>
+                  {isAdmin && item.status!=='Returned' && <button onClick={()=>setItems(items.map(i=> i.id===item.id? {...i, status:'Returned'}: i))} style={{background:RED, color:'white', border:'none', padding:'8px 14px', borderRadius:8, width:'100%', cursor:'pointer'}}>Mark Returned</button>}
+                </div>
+              </div>
+            ))}
+          </div>
+          {filtered.length===0 && <p style={{textAlign:'center', color:'#888', marginTop:30}}>No items in this category yet. Be the first to report!</p>}
+        </main>
+      )}
+
+      {page==='report' && (
+        <main style={{maxWidth:600, margin:'20px auto', background:'white', padding:22, borderRadius:16, boxShadow:'0 4px 20px rgba(0,0,0,.06)'}}>
+          <h2 style={{color:BLUE, textAlign:'center'}}>Report Lost Item — Student</h2>
+          <p style={{textAlign:'center', color:'#666', fontSize:14}}>Photo will be added AUTOMATICALLY from your category.</p>
+          {!user && <p style={{background:'#FFF3F3', color:RED, padding:10, borderRadius:8, textAlign:'center'}}>Please <b onClick={()=>setPage('login')} style={{cursor:'pointer', textDecoration:'underline'}}>Login as Student</b> first</p>}
+          <form onSubmit={submitReport} style={{display:'flex', flexDirection:'column', gap:12, marginTop:12}}>
+            <label style={{color:BLUE, fontWeight:600}}>Item Title<input value={form.title} onChange={e=>setForm({...form,title:e.target.value})} required placeholder="e.g. Black Bag" style={{width:'100%', padding:11, borderRadius:8, border:'1px solid #ddd', marginTop:4}} /></label>
+            <div style={{display:'flex', gap:10}}>
+              <label style={{flex:1, color:BLUE, fontWeight:600}}>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} style={{width:'100%', padding:11, borderRadius:8, border:'1px solid #ddd', marginTop:4}}>{CATEGORIES.filter(c=>c!=='All').map(c=><option key={c}>{c}</option>)}</select></label>
+              <label style={{flex:1, color:BLUE, fontWeight:600}}>Type<select value={form.type} onChange={e=>setForm({...form,type:e.target.value})} style={{width:'100%', padding:11, borderRadius:8, border:'1px solid #ddd', marginTop:4}}><option>Lost</option><option>Found</option></select></label>
+            </div>
+            {/* PREVIEW OF AUTOMATIC PHOTO */}
+            <div style={{textAlign:'center', background:'#F4F7FB', padding:10, borderRadius:10}}>
+              <p style={{fontSize:12, color:BLUE, margin:'0 0 6px'}}>Automatic photo for {form.category}:</p>
+              <img src={CATEGORY_PHOTOS[form.category]} style={{width:120, height:80, objectFit:'cover', borderRadius:8}} alt="preview" />
+            </div>
+            <label style={{color:BLUE, fontWeight:600}}>Location<input value={form.location} onChange={e=>setForm({...form,location:e.target.value})} required placeholder="e.g. Chapel, Library" style={{width:'100%', padding:11, borderRadius:8, border:'1px solid #ddd', marginTop:4}} /></label>
+            <label style={{color:BLUE, fontWeight:600}}>Date<input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})} required style={{width:'100%', padding:11, borderRadius:8, border:'1px solid #ddd', marginTop:4}} /></label>
+            <label style={{color:BLUE, fontWeight:600}}>Description<textarea value={form.desc} onChange={e=>setForm({...form,desc:e.target.value})} required placeholder="Describe colour, contents..." style={{width:'100%', padding:11, borderRadius:8, border:'1px solid #ddd', marginTop:4, minHeight:80}} /></label>
+            <button style={{background:BLUE, color:'white', border:'none', padding:13, borderRadius:10, fontWeight:800, fontSize:16}}>Submit Report</button>
+          </form>
+        </main>
+      )}
+
+      {page==='login' && (
+        <main style={{maxWidth:420, margin:'30px auto', background:'white', padding:24, borderRadius:16, boxShadow:'0 4px 20px rgba(0,0,0,.06)', textAlign:'center'}}>
+          <img src="/logo.png" style={{height:70}} alt="UCU" /><h2 style={{color:BLUE}}>Login</h2>
+          <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" style={{width:'100%', padding:12, borderRadius:8, border:'1px solid #ddd', marginBottom:10}} />
+          <input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" style={{width:'100%', padding:12, borderRadius:8, border:'1px solid #ddd', marginBottom:12}} />
+          <button onClick={loginStudent} style={{width:'100%', background:BLUE, color:'white', border:'none', padding:12, borderRadius:8, fontWeight:700, marginBottom:8}}>Sign In as Student → Go to Home</button>
+          <button onClick={loginAdmin} style={{width:'100%', background:RED, color:'white', border:'none', padding:12, borderRadius:8, fontWeight:700}}>Sign In as Admin → Go to Dashboard</button>
+          <p style={{fontSize:12, color:'#888', marginTop:10}}>Student: any email + any password<br/>Admin: malon@ucu.ac.ug / Malon123</p>
+        </main>
+      )}
+
+      {page==='register' && (
+        <main style={{maxWidth:420, margin:'30px auto', background:'white', padding:24, borderRadius:16, textAlign:'center'}}>
+          <h2 style={{color:BLUE}}>Create Student Account</h2>
+          <input placeholder="Full Name" style={{width:'100%', padding:12, borderRadius:8, border:'1px solid #ddd', marginBottom:10}} />
+          <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Student Email" style={{width:'100%', padding:12, borderRadius:8, border:'1px solid #ddd', marginBottom:10}} />
+          <input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" style={{width:'100%', padding:12, borderRadius:8, border:'1px solid #ddd', marginBottom:12}} />
+          <button onClick={()=>{ if(email&&password){ setUser({email, name:email.split('@')[0]}); setPage('home'); alert("Account created - Welcome Student!")} else alert("Fill all fields")}} style={{width:'100%', background:RED, color:'white', border:'none', padding:12, borderRadius:8, fontWeight:700}}>Register as Student</button>
+        </main>
+      )}
+
+      {page==='dashboard' && (
+        <main style={{maxWidth:900, margin:'20px auto', padding:16}}>
+          <h2 style={{color:BLUE}}>My Reports {isAdmin && "- Admin Dashboard (Malon)"}</h2>
+          <p>Total: {items.length} | Lost: {items.filter(i=>i.type==='Lost').length} | Found: {items.filter(i=>i.type==='Found').length} | Returned: {items.filter(i=>i.status==='Returned').length}</p>
+          {items.map(i=> <div key={i.id} style={{background:'white', padding:12, borderRadius:10, marginBottom:10, display:'flex', justifyContent:'space-between', alignItems:'center'}}><span style={{display:'flex', gap:10, alignItems:'center'}}><img src={i.img} style={{width:50, height:35, objectFit:'cover', borderRadius:6}} /><span><b>{i.title}</b> - {i.category} - {i.type} - {i.status} - {i.location}</span></span><span style={{color:RED, fontWeight:700}}>{i.reporter}</span></div>)}
+        </main>
+      )}
+
+      <footer style={{textAlign:'center', padding:20, color:'#888', fontSize:13}}>UCU Arua Campus • Lost &amp; Found • Blue • White • Red • © 2026</footer>
+    </div>
+  )
+}

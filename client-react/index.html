@@ -1,13 +1,298 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client-react</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UCU Lost & Found - Arua Campus</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+body{margin:0;background:#F4F7FB;color:#111}
+header{background:#0B2C6B;color:white;padding:12px 16px;position:sticky;top:0;z-index:10}
+.top{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.logo{height:44px;background:white;border-radius:8px;padding:2px}
+nav{display:flex;gap:14px;align-items:center;font-size:14px;flex-wrap:wrap}
+nav span{cursor:pointer}
+.btn{border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-weight:700}
+.btn-blue{background:#0B2C6B;color:white;border:2px solid #0B2C6B}
+.btn-outline{background:transparent;color:white;border:2px solid white}
+.btn-red{background:#D32F2F;color:white}
+.btn-white{background:white;color:#0B2C6B;border:2px solid #0B2C6B}
+.btn-dark{background:#1a1a1a;color:white}
+.redline{height:3px;background:#D32F2F;margin-top:10px;border-radius:10px}
+main{max-width:1100px;margin:auto;padding:16px}
+.hero{background:white;border-radius:16px;padding:24px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.06);border-top:4px solid #D32F2F}
+.hero img{height:90px}
+.hero h1{color:#0B2C6B;font-size:26px;margin:10px 0 4px}
+.hero .sub{color:#D32F2F;font-weight:600;margin:0}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #ddd;margin-top:6px;background:white}
+select{appearance:auto}
+.card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.card img{width:100%;height:200px;object-fit:cover;display:block}
+.card-body{padding:14px}
+.card-title{color:#0B2C6B;text-decoration:underline;font-size:20px;font-weight:700;margin:8px 0}
+.badge{display:inline-block;padding:5px 12px;border-radius:6px;font-size:13px;font-weight:700;margin-right:6px}
+.badge-lost{background:#D32F2F;color:white}
+.badge-found{background:#0B2C6B;color:white}
+.badge-open{background:#22c55e;color:white}
+.badge-returned{background:#111;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.hidden{display:none}
+.box{max-width:600px;margin:20px auto;background:white;padding:22px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.box-small{max-width:440px}
+label{color:#0B2C6B;font-weight:700;display:block;margin-bottom:14px}
+label span{color:#111;font-weight:400;font-size:13px}
+footer{text-align:center;padding:20px;color:#888;font-size:13px}
+.welcome-box{background:#E8F0FF;border:2px solid #0B2C6B;color:#0B2C6B;padding:14px;border-radius:12px;text-align:center;font-size:18px;font-weight:800;margin:12px 0}
+.back{background:#ddd;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:700}
+.tab{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.tab button{flex:1;padding:10px;border-radius:8px;border:2px solid #0B2C6B;font-weight:800;cursor:pointer}
+.tab .on{background:#0B2C6B;color:white}
+.tab .off{background:white;color:#0B2C6B}
+.detail{background:#F4F7FB;border-radius:10px;padding:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top">
+<div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="goHome()">
+<img src="/logo.png" class="logo"><div><div style="font-weight:800;font-size:18px">UCU Lost &amp; Found</div><div style="font-size:11px;opacity:.85">Arua Campus</div></div>
+</div>
+<nav id="navGuest"><span onclick="show('home')">Home</span><span onclick="show('login')">Login</span><span onclick="show('register')">Register</span></nav>
+<nav id="navUser" class="hidden"><span onclick="show('dashboard')">Dashboard</span><span onclick="goReport()">Report item</span><span onclick="goHome()">Browse</span><span onclick="show('dashboard')">My reports</span><span onclick="show('dashboard')">My claims</span><button class="btn btn-outline" style="padding:6px 14px" onclick="logout()">Log out</button></nav>
+</div><div class="redline"></div>
+</header>
+
+<!-- LOGIN FIRST - WITH STUDENT / ADMIN TABS -->
+<div id="page-login"><div class="box box-small" style="text-align:center">
+<img src="/logo.png" style="height:80px"><h1 style="color:#0B2C6B;font-size:20px;margin:8px 0">UGANDA CHRISTIAN UNIVERSITY</h1>
+<p style="color:#D32F2F;font-weight:600;margin:0">A Centre of Excellence in the Heart of Africa</p>
+<p style="color:#666;font-size:14px;margin-top:10px">Lost something on campus 🛒 or found something that belongs to someone else? 💡<br>Report it and help it get back to its owner.</p>
+
+<!-- TABS -->
+<div class="tab"><button id="tabStudent" class="on" onclick="switchLogin('student')">Student Login</button><button id="tabAdmin" class="off" onclick="switchLogin('admin')">Admin Login</button></div>
+
+<!-- STUDENT LOGIN FORM -->
+<div id="loginStudentForm">
+<input id="lName" placeholder="Your Full Name - e.g. John Okello"><br><br>
+<input id="lEmail" placeholder="Student Email - e.g. john@students.ucu.ac.ug"><br><br>
+<input id="lPass" type="password" placeholder="Password"><br><br>
+<button class="btn btn-blue" style="width:100%;padding:12px" onclick="loginStudent()">Sign In as Student</button>
+<p style="font-size:12px;color:#888">Students MUST use UCU email: @ucu.ac.ug</p>
+</div>
+
+<!-- ADMIN LOGIN FORM - SEPARATE PAGE, NO HINT -->
+<div id="loginAdminForm" class="hidden">
+<h3 style="color:#D32F2F">Admin Login</h3>
+<p style="font-size:13px;color:#666">For Admin only. If you are a student, use Student Login.</p>
+<input id="aEmail" placeholder="Admin Email"><br><br>
+<input id="aPass" type="password" placeholder="Admin Password"><br><br>
+<button class="btn btn-red" style="width:100%;padding:12px" onclick="loginAdmin()">Sign In as Admin</button>
+</div>
+
+<p>Don't have account? <b onclick="show('register')" style="color:#0B2C6B;cursor:pointer;text-decoration:underline">Create an account</b></p>
+</div></div>
+
+<!-- REGISTER -->
+<div id="page-register" class="hidden"><div class="box box-small" style="text-align:center">
+<img src="/logo.png" style="height:70px">
+<h2 style="color:#0B2C6B">Create an account</h2>
+<input id="regName" placeholder="Your Full Name"><br><br>
+<input id="regEmail" placeholder="Student Email - @ucu.ac.ug"><br><br>
+<input id="regPass" type="password" placeholder="Password"><br><br>
+<button class="btn btn-red" style="width:100%;padding:12px" onclick="register()">Create an account</button>
+<p>Already have account? <b onclick="show('login')" style="color:#0B2C6B;cursor:pointer">Log in</b></p>
+</div></div>
+
+<!-- HOME / BROWSE - NO CATEGORIES DISPLAYED -->
+<div id="page-home" class="hidden"><main>
+<div class="hero">
+<img src="/logo.png"><h1>UGANDA CHRISTIAN UNIVERSITY</h1>
+<p class="sub">A Centre of Excellence in the Heart of Africa — ARUA CAMPUS</p>
+<div id="welcome" class="welcome-box">Welcome!</div>
+<p style="color:#333;font-size:17px;text-align:left">Lost something on campus 🛒 or found something that belongs to someone else? 💡<br>Report it and help it get back to its owner.</p>
+<div style="display:flex;gap:10px"><button class="btn btn-blue" onclick="show('login')">Log in</button><button class="btn btn-white" onclick="show('register')">Create an account</button></div>
+</div>
+<input id="search" placeholder="Search Bag, Laptop, Library..." oninput="render()" style="margin-top:16px">
+<div style="display:flex;gap:8px;margin:14px 0">
+<button class="btn btn-blue" onclick="setType('All')">All</button>
+<button class="btn btn-red" onclick="setType('Lost')">Lost</button>
+<button class="btn btn-white" onclick="setType('Found')">Found</button>
+</div>
+<div class="grid" id="list"></div>
+<p id="empty" style="text-align:center;color:#888" class="hidden">No items yet. Be the first to report!</p>
+</main></div>
+
+<!-- REPORT AN ITEM - ALL DETAILS VISIBLE -->
+<div id="page-report" class="hidden"><main style="max-width:700px">
+<button class="back" onclick="goHome()">← Back</button>
+<h1 style="color:#0B2C6B;font-size:32px">Report an item</h1>
+<div id="reportWelcome" style="color:#0B2C6B;font-weight:700;margin-bottom:12px"></div>
+<div class="box" style="max-width:100%;margin:0">
+<label>Was the item lost or found? <select id="rType" style="width:auto;display:inline-block"><option>Lost</option><option>Found</option></select></label>
+<label>Item name<input id="rTitle" placeholder="Item name - e.g. Black Bag"></label>
+<label>Category <select id="rCat" onchange="previewPhoto()"></select></label>
+<label>Campus location / Place <select id="rLoc"><option>Choose a location</option><option>Chapel</option><option>Library</option><option>Lecture Hall 1</option><option>Lecture Hall 2</option><option>Computer Lab</option><option>Canteen</option><option>Hostel</option><option>Football Field</option><option>Admin Block</option><option>Others</option></select></label>
+<label>Date<input id="rDate" type="date"></label>
+<div style="text-align:center;background:#F4F7FB;padding:10px;border-radius:10px;margin-bottom:14px"><p style="font-size:12px;color:#0B2C6B;margin:0">Automatic photo for this category:</p><img id="rPreview" style="width:140px;height:90px;object-fit:cover;border-radius:8px;margin-top:6px"></div>
+<label>Public description<span><br>Everyone can see this. Do not include contact details or identifying marks.</span><textarea id="rDesc" placeholder="Its a black back bag with a teddybear inside" style="min-height:90px"></textarea></label>
+<label>Photo (optional)<br><input type="file" id="rFile" accept="image/*" style="padding:6px"><span>Automatic photo will be used if you don't choose one.</span></label>
+<button class="btn btn-blue" style="width:100%;padding:13px;font-size:16px" onclick="submitReport()">Submit Report</button>
+</div>
+</main></div>
+
+<!-- CLAIM FORM - DETAILS FOR ADMIN PREVIEW -->
+<div id="page-claim" class="hidden"><main style="max-width:700px">
+<button class="back" onclick="goHome()">← Back to Browse</button>
+<h1 style="color:#0B2C6B;font-size:32px">Claim This Item</h1>
+<p style="color:#666">Tell Admin why this item is yours. Admin will preview your details before approving.</p>
+<div class="box" style="max-width:100%;margin:0">
+<div class="detail"><b>Item you are claiming:</b><div id="claimItemInfo"></div></div>
+<label>Your Full Name<input id="cName" placeholder="Your Full Name"></label>
+<label>Your Student Email<input id="cEmail" placeholder="Student Email - @ucu.ac.ug"></label>
+<label>Date You Lost / Found It<input id="cDate" type="date"></label>
+<label>Place You Lost / Found It<input id="cPlace" placeholder="e.g. Chapel, Library"></label>
+<label>Proof / Details of the Item<span><br>Describe colour, contents, marks - so Admin can verify it is yours.</span><textarea id="cProof" placeholder="e.g. My bag is black, has a teddybear inside, my books are inside..." style="min-height:90px"></textarea></label>
+<button class="btn btn-red" style="width:100%;padding:13px;font-size:16px" onclick="submitClaim()">Submit Claim for Admin Preview</button>
+</div>
+</main></div>
+
+<!-- DASHBOARD - WITH CLAIMS FOR ADMIN -->
+<div id="page-dashboard" class="hidden"><main>
+<h2 style="color:#0B2C6B">Dashboard - My Reports</h2>
+<div id="dashWelcome" style="color:#0B2C6B;font-weight:700"></div>
+<p id="dashStats"></p>
+<div id="dashList"></div>
+<h3 style="color:#0B2C6B">My Claims / Claims for Admin Preview</h3>
+<p style="color:#666;font-size:14px">Admin sees: Name, Email, Date, Place, Proof + Item details.</p>
+<div id="claimList"><p style="color:#888">No claims yet.</p></div>
+</main></div>
+
+<footer>UCU Arua Campus • Lost &amp; Found • Blue • White • Red • © 2026</footer>
+
+<script>
+const PHOTOS={
+"Bags":"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80",
+"Electronics":"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80",
+"Phones":"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&q=80",
+"Books":"https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=800&q=80",
+"ID / Cards":"https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80",
+"Keys":"https://images.unsplash.com/photo-1449408632837-a5490b9c603d?w=800&q=80",
+"Clothing":"https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&q=80",
+"Shoes":"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80",
+"Bottles":"https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800&q=80",
+"Umbrella":"https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=800&q=80",
+"Others":"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80"};
+const CATS=["Bags","Electronics","Phones","Books","ID / Cards","Keys","Clothing","Shoes","Bottles","Umbrella","Others"];
+let items=[
+{id:1,title:"Bag",category:"Bags",location:"Chapel",date:"22 Nov 2026",type:"Lost",status:"Open",desc:"Its a black back bag with a teddybear inside",reporter:"Student"},
+{id:2,title:"Lap top",category:"Electronics",location:"Computer Lab",date:"7 Dec 2026",type:"Found",status:"Returned",desc:"A dell lap top",reporter:"Student"},
+];
+let claims=[];
+let user=null, isAdmin=false, typeFilter="All", claimingId=null;
+function show(p){
+["home","report","login","register","dashboard","claim"].forEach(x=>document.getElementById("page-"+x).classList.toggle("hidden",x!==p));
+if(p==="dashboard") renderDash();
+if(p==="report" && user) document.getElementById("reportWelcome").textContent="Reporting as: "+user.name;
+window.scrollTo(0,0);
+}
+function switchLogin(mode){
+document.getElementById("loginStudentForm").classList.toggle("hidden",mode!=="student");
+document.getElementById("loginAdminForm").classList.toggle("hidden",mode!=="admin");
+document.getElementById("tabStudent").className=mode==="student"?"on":"off";
+document.getElementById("tabAdmin").className=mode==="admin"?"on":"off";
+}
+function goHome(){ if(!user){ alert("Please login first!"); show("login"); } else show("home"); }
+function goReport(){ if(!user){ alert("Please login as Student first!"); show("login"); } else show("report"); }
+function setType(t){typeFilter=t; render();}
+function previewPhoto(){document.getElementById("rPreview").src=PHOTOS[document.getElementById("rCat").value];}
+function render(){
+const q=(document.getElementById("search").value||"").toLowerCase();
+const list=items.filter(i=>(typeFilter==="All"||i.type===typeFilter)&&(i.title+i.location+i.category).toLowerCase().includes(q));
+document.getElementById("empty").classList.toggle("hidden",list.length>0);
+document.getElementById("list").innerHTML=list.map(i=>`
+<div class="card"><img src="${PHOTOS[i.category]}">
+<div class="card-body">
+<span class="badge ${i.type==="Lost"?"badge-lost":"badge-found"}">${i.type}</span><span class="badge ${i.status==="Returned"?"badge-returned":"badge-open"}">${i.status}</span>
+<div class="card-title">${i.title}</div>
+<p style="color:#333;margin:8px 0">${i.category} • ${i.location} • ${i.date}</p>
+<p style="color:#111;margin:8px 0">${i.desc}</p>
+<p style="font-size:12px;color:#888">Reported by: ${i.reporter}</p>
+${!isAdmin?`<button class="btn btn-blue" style="width:100%" onclick="openClaim(${i.id})">Claim This Item</button>`:""}
+${isAdmin && i.status!=="Returned"?`<button class="btn btn-red" style="width:100%;margin-top:6px" onclick="markReturned(${i.id})">Mark Returned</button>`:""}
+</div></div>`).join("");
+}
+function openClaim(id){
+if(!user) return alert("Please login first");
+claimingId=id;
+const it=items.find(i=>i.id===id);
+document.getElementById("claimItemInfo").innerHTML=`<b>${it.title}</b> - ${it.category} - ${it.location} - ${it.date} - ${it.type} - ${it.status}<br><span style="color:#555">${it.desc}</span>`;
+document.getElementById("cName").value=user.name||"";
+document.getElementById("cEmail").value=user.email||"";
+document.getElementById("cPlace").value=it.location||"";
+show("claim");
+}
+function submitClaim(){
+const it=items.find(i=>i.id===claimingId);
+const cl={itemTitle:it.title,itemCategory:it.category,itemLocation:it.location,itemDate:it.date,itemType:it.type,name:document.getElementById("cName").value.trim(),email:document.getElementById("cEmail").value.trim(),date:document.getElementById("cDate").value,place:document.getElementById("cPlace").value.trim(),proof:document.getElementById("cProof").value.trim()};
+if(!cl.name||!cl.email||!cl.date||!cl.place||!cl.proof) return alert("Fill ALL claim details - Name, Email, Date, Place, Proof");
+claims.unshift(cl);
+alert("Claim sent! Admin will preview your details.");
+show("dashboard");
+}
+function markReturned(id){items=items.map(i=>i.id===id?{...i,status:"Returned"}:i); render(); renderDash();}
+function afterLogin(){
+document.getElementById("navGuest").classList.add("hidden"); document.getElementById("navUser").classList.remove("hidden");
+}
+function isStudentEmail(email){ return email.toLowerCase().endsWith("@ucu.ac.ug") || email.toLowerCase().endsWith("@students.ucu.ac.ug"); }
+function loginStudent(){
+const name=document.getElementById("lName").value.trim();
+const e=document.getElementById("lEmail").value.trim();
+const p=document.getElementById("lPass").value;
+if(!name) return alert("Please enter your Full Name");
+if(!e||!p) return alert("Enter Student Email & Password");
+if(!isStudentEmail(e)) return alert("Please use your UCU Student Email - e.g. name@students.ucu.ac.ug");
+user={email:e,name:name}; isAdmin=false; afterLogin();
+document.getElementById("welcome").textContent="Welcome, "+name+"! 👋";
+alert("Welcome, "+name+"!");
+show("home");
+}
+function loginAdmin(){
+const e=document.getElementById("aEmail").value.trim(), p=document.getElementById("aPass").value;
+if(e==="malon@ucu.ac.ug"&&p==="Malon123"){
+user={email:e,name:"Malon (Admin)"}; isAdmin=true; afterLogin();
+document.getElementById("welcome").textContent="Welcome, Malon (Admin)!";
+show("dashboard");
+}else alert("Access Denied - Only Admin");
+}
+function register(){
+const name=document.getElementById("regName").value.trim();
+const e=document.getElementById("regEmail").value.trim(), p=document.getElementById("regPass").value;
+if(!name) return alert("Enter your Full Name");
+if(!e||!p) return alert("Fill all fields");
+if(!isStudentEmail(e)) return alert("Please use your UCU Student Email - @ucu.ac.ug");
+user={email:e,name:name}; isAdmin=false; afterLogin();
+document.getElementById("welcome").textContent="Welcome, "+name+"! 👋";
+alert("Welcome, "+name+"! Account created.");
+show("home");
+}
+function logout(){user=null; isAdmin=false; document.getElementById("welcome").textContent="Welcome!"; document.getElementById("navGuest").classList.remove("hidden"); document.getElementById("navUser").classList.add("hidden"); show("login");}
+function submitReport(){
+if(!user) return alert("Please login as Student first");
+const loc=document.getElementById("rLoc").value;
+const it={id:Date.now(),title:document.getElementById("rTitle").value,category:document.getElementById("rCat").value,location:loc==="Choose a location"?"Chapel":loc,date:document.getElementById("rDate").value,type:document.getElementById("rType").value,desc:document.getElementById("rDesc").value,status:"Open",reporter:user.name};
+if(!it.title||!it.date||!it.desc) return alert("Fill Item name, Date and Description");
+items.unshift(it); alert("Thank you "+user.name+"! Item reported. Category '"+it.category+"' will show automatically."); show("home"); render();
+}
+function renderDash(){
+document.getElementById("dashWelcome").textContent=user?("Welcome, "+user.name+"!"):"";
+document.getElementById("dashStats").textContent=`Total: ${items.length} | Lost: ${items.filter(i=>i.type==="Lost").length} | Found: ${items.filter(i=>i.type==="Found").length} | Returned: ${items.filter(i=>i.status==="Returned").length} | Claims: ${claims.length}`;
+document.getElementById("dashList").innerHTML=items.map(i=>`<div style="background:white;padding:12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;gap:10px;align-items:center"><img src="${PHOTOS[i.category]}" style="width:50px;height:35px;object-fit:cover;border-radius:6px"><span><b>${i.title}</b> - ${i.category} - ${i.type} - ${i.status} - ${i.location} - ${i.date}</span></span><span style="color:#D32F2F;font-weight:700">${i.reporter}</span></div>`).join("");
+// ADMIN PREVIEW OF CLAIMS - ALL DETAILS
+document.getElementById("claimList").innerHTML=claims.length?claims.map(c=>`<div style="background:white;border:2px solid #0B2C6B;padding:14px;border-radius:12px;margin-bottom:12px"><b>Claim for: ${c.itemTitle} (${c.itemCategory} • ${c.itemLocation} • ${c.itemDate})</b><br><b>Name:</b> ${c.name}<br><b>Email:</b> ${c.email}<br><b>Date Lost/Found:</b> ${c.date}<br><b>Place:</b> ${c.place}<br><b>Proof / Details:</b> ${c.proof}</div>`).join(""):`<p style="color:#888">No claims yet.</p>`;
+}
+document.getElementById("rCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+previewPhoto(); render(); show("login");
+</script>
+</body>
 </html>
