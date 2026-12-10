@@ -74,7 +74,7 @@ export default function App() {
       setIsAdmin(true);
       setPage("dashboard");
     } else {
-      alert("Access Denied - Only Staff");
+      alert("Access Denied - Only Admin");
     }
   };
 
@@ -162,18 +162,18 @@ export default function App() {
           <hr /><p>Don&apos;t have an account?</p>
           <button className="btn btn-red" style={{ width: "100%", padding: 12 }} onClick={() => setPage("register")}>Create an account</button>
           <br /><br />
-          <button className="btn btn-white" style={{ width: "100%", padding: 12, color: "#0B2C6B", border: "2px solid #0B2C6B" }} onClick={() => setPage("adminlogin")}>Staff Login</button>
+          <button className="btn btn-white" style={{ width: "100%", padding: 12, color: "#0B2C6B", border: "2px solid #0B2C6B" }} onClick={() => setPage("adminlogin")}>Admin SLogin</button>
         </div></div>
       )}
 
       {page === "adminlogin" && (
         <div><div className="box box-small" style={{ textAlign: "center" }}>
           <img src="/logo.png" style={{ height: 70 }} alt="ucu" />
-          <h2 style={{ color: "#D32F2F" }}>Staff Login</h2>
-          <p style={{ fontSize: 13, color: "#666" }}>Staff only.</p>
-          <input value={aEmail} onChange={(e) => setAEmail(e.target.value)} placeholder="Staff Email" /><br /><br />
-          <input value={aPass} onChange={(e) => setAPass(e.target.value)} type="password" placeholder="Staff Password" /><br /><br />
-          <button className="btn btn-red" style={{ width: "100%", padding: 12 }} onClick={loginAdmin}>Sign In as Staff</button><br /><br />
+          <h2 style={{ color: "#D32F2F" }}>Admin Login</h2>
+          <p style={{ fontSize: 13, color: "#666" }}>Admin only.</p>
+          <input value={aEmail} onChange={(e) => setAEmail(e.target.value)} placeholder="Admin Email" /><br /><br />
+          <input value={aPass} onChange={(e) => setAPass(e.target.value)} type="password" placeholder="Admin Password" /><br /><br />
+          <button className="btn btn-red" style={{ width: "100%", padding: 12 }} onClick={loginAdmin}>Sign In as Admin</button><br /><br />
           <button className="btn btn-white" style={{ width: "100%" }} onClick={() => setPage("login")}>Back to Student Login</button>
         </div></div>
       )}
@@ -271,9 +271,10 @@ export default function App() {
                 <span style={{ color: "#D32F2F", fontWeight: 700 }}>{i.reporter}</span>
               </div>
             ))}
-          </div>
+          </div
+          
           <h3 style={{ color: "#0B2C6B" }}>My Claims</h3>
-          <p style={{ color: "#666", fontSize: 14 }}>{isAdmin ? "You are Staff - you see ALL claims. Click Approve or Reject." : "Your claims are private - other students cannot see them. Only Staff can see them."}</p>
+          <p style={{ color: "#666", fontSize: 14 }}>{isAdmin ? "You are Admin - you see ALL claims. Click Approve or Reject." : "Your claims are private - other students cannot see them. Only Admin can see them."}</p>
           <div>
             {visibleClaims.length ? visibleClaims.map((c) => (
               <div key={c.id} style={{ background: "white", border: "2px solid #0B2C6B", padding: 14, borderRadius: 12, marginBottom: 12 }}>
@@ -284,14 +285,14 @@ export default function App() {
                 <b>Place:</b> {c.place}<br />
                 <b>Proof / Details:</b> {c.proof}<br />
                 {isAdmin && c.status === "Pending" && <div style={{ display: "flex", gap: 8, marginTop: 10 }}><button className="btn btn-green" onClick={() => approveClaim(c.id)}>Approve Claim</button><button className="btn btn-red" onClick={() => rejectClaim(c.id)}>Reject Claim</button></div>}
-                {!isAdmin && <p style={{ color: "#666", fontSize: 13 }}>Status: {c.status} - Wait for Staff to approve</p>}
+                {!isAdmin && <p style={{ color: "#666", fontSize: 13 }}>Status: {c.status} - Wait for Admin to approve</p>}
               </div>
             )) : <p style={{ color: "#888" }}>No claims yet.</p>}
           </div>
         </main>
       )}
 
-      <footer>UCU Arua Campus • Lost &amp; Found • Blue • White • Red • © 2026<br /><span className="staff-link" onClick={() => setPage("adminlogin")}>Staff</span></footer>
+      <footer>UCU Arua Campus • Lost &amp; Found • Blue • White • Red • © 2026</footer>
     </div>
   );
 }
